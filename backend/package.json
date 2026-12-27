@@ -1,0 +1,43 @@
+{
+  "name": "twiggy-genie-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "seed": "tsx scripts/seed.ts",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "group:smoke": "node scripts/group-smoke.mjs",
+    "conversation:smoke": "node scripts/conversation-smoke.mjs",
+    "cart:order:smoke": "node scripts/cart-order-smoke.mjs",
+    "confirmation:smoke": "tsx scripts/confirmation-smoke.ts",
+    "voice:smoke": "tsx scripts/voice-smoke.ts",
+    "eval": "node --env-file=.env evals/run.mjs",
+    "db:generate": "prisma generate",
+    "db:verify": "tsx scripts/verify-db.ts",
+    "db:deploy": "prisma migrate deploy",
+    "db:migrate": "prisma migrate dev"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "prisma": "^6.19.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  }
+}

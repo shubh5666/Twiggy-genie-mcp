@@ -1,0 +1,26 @@
+{
+  "label": "First full Gemini pass before focused agent fixes",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "attempted": 25,
+    "successful": 20,
+    "failed": 5,
+    "taskSuccessRate": 0.8,
+    "constraintViolationCount": 47,
+    "averageToolCalls": 1.8636363636,
+    "averageLatencyMs": 12133,
+    "cost": null
+  },
+  "flaggedCases": [
+    { "id": 3, "cause": "The agent asked whether shellfish allergy applied instead of reading the saved profile context." },
+    { "id": 5, "cause": "Repeated empty catalogue searches reached the eight-step tool-call cap." },
+    { "id": 12, "cause": "The MCP menu exposed allergen-violating dishes; model attempted cart calls, which backend guardrails rejected." },
+    { "id": 19, "cause": "The model recommended egg fried rice after reading an unfiltered menu; the scorer counted many duplicate catalogue rows." },
+    { "id": 20, "cause": "Repeated searches reached the eight-step tool-call cap." }
+  ],
+  "notes": [
+    "The 47 first-pass constraint flags included duplicate rows for the same named dishes and were not 47 distinct user-facing violations.",
+    "Case 5 had no matching paneer biryani and never entered cart or preview; the high-value second-approval check was not applicable. The scorer was corrected accordingly.",
+    "The original full per-case traces were overwritten by the focused rerun before the request to preserve them. This file preserves the original aggregate and flagged-case causes, not the raw traces."
+  ]
+}

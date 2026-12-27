@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(uuid())
+  email String? @unique
+  passwordHash String?
+  city String
+  address String @default("")
+  latitude Float?
+  longitude Float?
+  diet String
+  allergens String[]
+  budget Int
+  profileVersion Int @default(0)
+  tokens Token[]
+  cart Cart?
+  orders Order[]
+  confirmations Confirmation[]
+  conversation Conversation?
+  hostedGroups GroupOrder[] @relation("GroupHost")
+  groupItems GroupItem[] @relation("GroupMember")
+}
+model Conversation {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  state Json
+  updatedAt DateTime @updatedAt
+}
+model Token {
+  id String @id @default(uuid())
+  tokenHash String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+model Restaurant {
+  id String @id
+  name String
+  city String
+  cuisine String
+  description String
+  lat Float
+  lng Float
+  rating Float
+  openHours String
+  isOpen Boolean
+  priceBand Int
+  dishes Dish[]
+  carts Cart[]
+  orders Order[]
+  groupOrders GroupOrder[]
+  @@index([city, isOpen])
+}
+model Dish {
+  id String @id
+  restaurantId String
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  name String
+  vegType String
+  jainFriendly Boolean
+  spiceLevel Int
+  allergens String[]
+  price Int
+  prepMinutes Int
+  rating Float
+  cartItems CartItem[]
+  groupItems GroupItem[]
+  @@index([restaurantId])
+}
+model Cart {
+  id String @id @default(uuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String?
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id])
+  version Int @default(0)
+  maxTotal Int?
+  extraAllergens String[] @default([])
+  items CartItem[]
+}
+model CartItem {
+  id String @id @default(uuid())
+  cartId String
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dishId String
+  dish Dish @relation(fields: [dishId], references: [id])
+  quantity Int
+  @@unique([cartId, dishId])
+}
+model Confirmation {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cartVersion Int
+  profileVersion Int
+  expiresAt DateTime
+  usedAt DateTime?
+  highValueApproved Boolean @default(false)
+  orders Order[]
+}
+model Order {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  restaurantId String
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  confirmationId String @unique
+  confirmation Confirmation @relation(fields: [confirmationId], references: [id])
+  status String @default("PLACED")
+  total Int
+  items Json
+  createdAt DateTime @default(now())
+  cancelledAt DateTime?
+  @@index([userId, createdAt])
+}
+model GroupOrder {
+  id String @id @default(uuid())
+  shareToken String @unique
+  hostUserId String
+  host User @relation("GroupHost", fields: [hostUserId], references: [id], onDelete: Cascade)
+  restaurantId String
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  expiresAt DateTime
+  convertedAt DateTime?
+  items GroupItem[]
+  createdAt DateTime @default(now())
+  @@index([hostUserId, createdAt])
+}
+model GroupItem {
+  id String @id @default(uuid())
+  groupId String
+  group GroupOrder @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  addedByUserId String
+  addedBy User @relation("GroupMember", fields: [addedByUserId], references: [id], onDelete: Cascade)
+  dishId String
+  dish Dish @relation(fields: [dishId], references: [id])
+  quantity Int
+  @@unique([groupId, addedByUserId, dishId])
+  @@index([groupId])
+}
