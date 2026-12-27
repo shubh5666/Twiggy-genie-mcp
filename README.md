@@ -35,6 +35,27 @@ The supplied catalogue contains **120 restaurants and 3,000 dishes across six ci
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the system design, data model and request flows.
 
+## Live deployment
+
+The frontend is deployed on Vercel and the backend is deployed separately on Render.
+
+| Service | URL |
+|---|---|
+| Frontend | https://twiggy-genie-mcp-frontend.vercel.app |
+| Backend API | https://twiggy-genie-mcp-backend.onrender.com |
+| MCP endpoint | https://twiggy-genie-mcp-backend.onrender.com/mcp |
+
+### Production environment configuration
+
+- In the Vercel frontend project, set `VITE_API_URL` to `https://twiggy-genie-mcp-backend.onrender.com` and redeploy the frontend for the setting to take effect.
+- In the Render backend service, set `CORS_ORIGINS` to exactly `https://twiggy-genie-mcp-frontend.vercel.app`. This is the backend's existing comma-separated CORS allowlist variable. If it is unset, the backend allows only `http://localhost:5173`.
+- Keep `DATABASE_URL` and `GEMINI_API_KEY` only in the Render backend environment. Never commit `.env` files or secret values. `VITE_API_URL` is public configuration and must not contain credentials.
+- Set `FRONTEND_URL` on Render to `https://twiggy-genie-mcp-frontend.vercel.app` so group invitation links use the deployed frontend.
+- Set `MCP_URL` on Render to `https://twiggy-genie-mcp-backend.onrender.com/mcp` so the Gemini agent connects to the deployed MCP endpoint.
+- Apply pending Prisma migrations to the production database with `npm run db:deploy` from `backend/` as a release step. Do not run `npm run seed` repeatedly on an already populated production database.
+
+No deployment or production database command is run by this repository documentation update.
+
 ## Getting started
 
 ### Prerequisites
@@ -308,7 +329,7 @@ Heuristic results require human review, particularly for ambiguous requests and 
 - Microphone permissions, recording, transcription, speech playback, group close/copy controls and keyboard interactions require manual browser checks.
 - Gemini availability can affect conversation and evaluation runs.
 - Test and evaluation records remain in the database unless explicitly cleaned up.
-- Local verification does not establish deployed behavior. No live deployment is claimed here.
+- Local verification does not establish deployed behavior; live URLs above document the supplied deployment addresses, not a health check performed during this audit.
 
 The earlier standalone Windows Prisma TLS error did not reproduce during the latest database and migration-status checks. TLS verification was not disabled.
 

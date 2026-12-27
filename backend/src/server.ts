@@ -12,8 +12,8 @@ import { foodViolation, type Diet } from './guardrails.js';
 import { supportedVoiceMimeTypes, transcribeVoice, VoiceTranscriptionError } from './voice.js';
 
 const app = express();
-const allowedOrigins = (process.env.CORS_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean);
-app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true }));
+const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '32kb' }));
 app.all('/mcp', (req, res, next) => { handleMcp(req, res).catch(next); });
 const credentials = z.object({ email: z.string().email().max(254), password: z.string().min(8).max(128) });

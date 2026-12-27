@@ -37,6 +37,10 @@ flowchart TD
     PRISMA --> DB[("PostgreSQL / Neon")]
 ```
 
+## Deployment
+
+The production request path is **Browser → Vercel React/Vite frontend → Render Express backend → Neon PostgreSQL**. The frontend calls the backend using `VITE_API_URL`; the backend applies its `CORS_ORIGINS` allowlist. Gemini runs in the backend, where its tool calls use the backend MCP client. The authenticated Streamable HTTP MCP endpoint and SSE order tracking are also served by the backend. REST routes and MCP tools share commerce services. The browser never receives database credentials or the Gemini API key.
+
 The frontend is maintained in `frontend/`. The Express application, Gemini agent, MCP server, commerce services and Prisma configuration are maintained in `backend/`.
 
 ## Authentication and request flow
@@ -156,6 +160,11 @@ Backend configuration is supplied through environment variables.
 | `DATABASE_URL` | PostgreSQL connection |
 | `GEMINI_API_KEY` | Gemini authentication |
 | `GEMINI_MODEL` | Model used by the agent |
+| `MCP_URL` | Backend MCP endpoint used by the Gemini agent |
+| `FRONTEND_URL` | Frontend base URL used in group invitation links |
+| `CORS_ORIGINS` | Comma-separated browser origin allowlist; defaults to local Vite origin when unset |
+
+In production, `CORS_ORIGINS` should contain the deployed Vercel frontend origin.
 
 MCP connection and frontend URL settings are also configurable in the backend environment.
 
